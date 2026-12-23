@@ -3,10 +3,13 @@ services:
     image: nginx:stable-alpine
     container_name: me-alicankismet
     restart: unless-stopped
-    ports:
-      # published like the other services on the server; cloudflared points here
-      - "8081:80"
+    networks:
+      # cloudflared reaches this container by name on tunnel_net (no published port)
+      - tunnel_net
     volumes:
       # the repo is the web root, so a git pull is a deploy (no rebuild)
       - .:/usr/share/nginx/html:ro
       - ./deploy/nginx:/etc/nginx/conf.d:ro
+networks:
+  tunnel_net:
+    external: true
